@@ -1,3 +1,5 @@
 jobs.db
 .venv/
 .idea/
+._*
+.DS_Store
