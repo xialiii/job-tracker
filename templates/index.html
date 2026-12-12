@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="utf-8">
+    <title>Job Tracker</title>
+</head>
+<body>
+    <h1>Job Tracker</h1>
+    <form id="addform" method="POST" action="/add" onsubmit="return confirm('Add this record?');"></form>
+    <table>
+        <tr>
+            <th>No.</th><th>Company</th><th>Position</th><th>Status</th><th>Remarks</th><th>Action</th>
+        </tr>
+        <tr>
+            <td></td>
+            <td><textarea form="addform" name="company" placeholder="Company" rows="1"></textarea></td>
+            <td><textarea form="addform" name="position" placeholder="Position" rows="1"></textarea></td>
+            <td><textarea form="addform" name="status" placeholder="Status" rows="1"></textarea></td>
+            <td><textarea form="addform" name="remarks" placeholder="Remarks" rows="1"></textarea></td>
+            <td><button class="primary" form="addform" type="submit">Add</button></td>
+        </tr>
+        {% for row in rows %}
+        <tr>
+            <td class="num">{{ loop.revindex }}</td>
+            <td>
+                <span class="view wrap">{{ row[1] }}</span>
+                <textarea class="edit" form="edit-{{ row[0] }}" name="company" rows="1">{{ row[1] }}</textarea>
+            </td>
+            <td>
+                <span class="view wrap">{{ row[2] }}</span>
+                <textarea class="edit" form="edit-{{ row[0] }}" name="position" rows="1">{{ row[2] }}</textarea>
+            </td>
+            <td>
+                <span class="view wrap">{{ row[3] }}</span>
+                <textarea class="edit" form="edit-{{ row[0] }}" name="status" rows="1">{{ row[3] }}</textarea>
+            </td>
+            <td>
+                <span class="view wrap">{{ row[4] }}</span>
+                <textarea class="edit" form="edit-{{ row[0] }}" name="remarks" rows="1">{{ row[4] }}</textarea>
+            </td>
+            <td>
+                <form id="edit-{{ row[0] }}" method="POST" action="/edit/{{ row[0] }}"></form>
+                <button type="button" class="view" onclick="startEdit(this)">Edit</button>
+                <button type="submit" class="edit primary" form="edit-{{ row[0] }}">Save</button>
+                <button type="button" class="edit" onclick="cancelEdit(this)">Cancel</button>
+                <form class="view" method="POST" action="/delete/{{ row[0] }}" onsubmit="return confirm('Delete this record?');">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <script>
+        function fit(t) {
+            t.style.height = "auto";
+            t.style.height = t.scrollHeight + "px";
+        }
+        document.querySelectorAll("textarea").forEach(function (t) {
+            t.addEventListener("input", function () { fit(t); });
+        });
+        function startEdit(btn) {
+            var tr = btn.closest("tr");
+            tr.classList.add("editing");
+            tr.querySelectorAll("textarea").forEach(fit);
+        }
+        function cancelEdit(btn) {
+            var tr = btn.closest("tr");
+            tr.classList.remove("editing");
+            tr.querySelectorAll("textarea").forEach(function (t) {
+                t.value = t.defaultValue;
+            });
+        }
+    </script>
+</body>
+</html>
