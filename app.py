@@ -2,6 +2,7 @@ import sqlite3
 from flask import Flask, render_template, request, redirect
 
 app = Flask(__name__)
+STATUSES = ["Applied", "Interviewing", "Offer", "Rejected"]
 
 @app.route("/")
 def home():
@@ -10,7 +11,7 @@ def home():
     cur.execute("SELECT * FROM applications ORDER BY id DESC")
     rows = cur.fetchall()
     conn.close()
-    return render_template("index.html", rows=rows)
+    return render_template("index.html", rows=rows, statuses=STATUSES)
 
 @app.route("/add", methods=["POST"])
 def add():

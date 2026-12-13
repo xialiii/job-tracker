@@ -16,7 +16,13 @@
             <td></td>
             <td><textarea form="addform" name="company" placeholder="Company" rows="1"></textarea></td>
             <td><textarea form="addform" name="position" placeholder="Position" rows="1"></textarea></td>
-            <td><textarea form="addform" name="status" placeholder="Status" rows="1"></textarea></td>
+            <td>
+                <select form="addform" name="status">
+                    {% for s in statuses %}
+                    <option value="{{ s }}">{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </td>
             <td><textarea form="addform" name="remarks" placeholder="Remarks" rows="1"></textarea></td>
             <td><button class="primary" form="addform" type="submit">Add</button></td>
         </tr>
@@ -32,8 +38,16 @@
                 <textarea class="edit" form="edit-{{ row[0] }}" name="position" rows="1">{{ row[2] }}</textarea>
             </td>
             <td>
-                <span class="view wrap">{{ row[3] }}</span>
-                <textarea class="edit" form="edit-{{ row[0] }}" name="status" rows="1">{{ row[3] }}</textarea>
+                {% set cls = {'Applied': 'applied', 'Interviewing': 'interviewing', 'Offer': 'offer', 'Rejected': 'rejected'}.get(row[3], 'other') %}
+                <span class="view tag tag-{{ cls }}">{{ row[3] }}</span>
+                <select class="edit" form="edit-{{ row[0] }}" name="status">
+                    {% for s in statuses %}
+                    <option value="{{ s }}" {% if s == row[3] %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                    {% if row[3] not in statuses %}
+                    <option value="{{ row[3] }}" selected>{{ row[3] }}</option>
+                    {% endif %}
+                </select>
             </td>
             <td>
                 <span class="view wrap">{{ row[4] }}</span>
@@ -69,6 +83,11 @@
             tr.classList.remove("editing");
             tr.querySelectorAll("textarea").forEach(function (t) {
                 t.value = t.defaultValue;
+            });
+            tr.querySelectorAll("select").forEach(function (s) {
+                for (var i = 0; i < s.options.length; i++) {
+                    s.options[i].selected = s.options[i].defaultSelected;
+                }
             });
         }
     </script>

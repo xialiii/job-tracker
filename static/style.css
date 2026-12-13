@@ -10,7 +10,7 @@ h1 {
     font-weight: 600;
     letter-spacing: 1px;
 }
-input, textarea, button {
+input, textarea, button, select {
     font-family: inherit;
     font-size: 14px;
     padding: 9px 12px;
@@ -19,7 +19,7 @@ input, textarea, button {
     border-radius: 8px;
     background: white;
 }
-input:focus, textarea:focus {
+input:focus, textarea:focus, select:focus {
     outline: none;
     border-color: #6b8ba4;
 }
@@ -72,7 +72,7 @@ th {
 tr:hover td {
     background: #fbfaf8;
 }
-td input, td textarea {
+td input, td textarea, td select {
     width: 100%;
     box-sizing: border-box;
     margin-right: 0;
@@ -108,3 +108,16 @@ td form { display: inline; }
     color: #b5aea3;
     font-size: 13px;
 }
+
+.tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.tag-applied { background: #e8eef7; color: #4a6b8a; }
+.tag-interviewing { background: #fdf3dc; color: #a1762a; }
+.tag-offer { background: #e3f2e6; color: #3f7d4e; }
+.tag-rejected { background: #f1eeea; color: #8a8378; }
+.tag-other { background: #f1eeea; color: #8a8378; }
