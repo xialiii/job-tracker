@@ -7,12 +7,20 @@ STATUSES = ["Applied", "Interviewing", "Offer", "Rejected"]
 
 @app.route("/")
 def home():
+    sort = request.args.get("sort", "id")
+    order = request.args.get("order", "desc")
+    if sort not in ("id", "company", "position", "status", "applied_date"):
+        sort = "id"
+    if order not in ("asc", "desc"):
+        order = "desc"
+
     conn = sqlite3.connect("jobs.db")
     cur = conn.cursor()
-    cur.execute("SELECT * FROM applications ORDER BY id DESC")
+    cur.execute(f"SELECT * FROM applications ORDER BY {sort} {order}")
     rows = cur.fetchall()
     conn.close()
-    return render_template("index.html", rows=rows, statuses=STATUSES, today=date.today().isoformat())
+    return render_template("index.html", rows=rows, statuses=STATUSES, today=date.today().isoformat(), sort=sort,
+                           order=order)
 
 @app.route("/add", methods=["POST"])
 def add():

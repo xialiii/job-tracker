@@ -11,8 +11,15 @@
 
     <table>
         <tr>
-            <th>No.</th><th>Company</th><th>Position</th><th>Status</th><th>Date</th><th>Remarks</th><th>Action</th>
+            <th>No.</th>
+            <th><a class="sort{% if sort == 'company' %} active {{ order }}{% endif %}" title="Sort by company" href="/?sort=company&order={{ 'desc' if sort == 'company' and order == 'asc' else 'asc' }}">Company</a></th>
+            <th><a class="sort{% if sort == 'position' %} active {{ order }}{% endif %}" title="Sort by position" href="/?sort=position&order={{ 'desc' if sort == 'position' and order == 'asc' else 'asc' }}">Position</a></th>
+            <th><a class="sort{% if sort == 'status' %} active {{ order }}{% endif %}" title="Sort by status" href="/?sort=status&order={{ 'desc' if sort == 'status' and order == 'asc' else 'asc' }}">Status</a></th>
+            <th><a class="sort{% if sort == 'applied_date' %} active {{ order }}{% endif %}" title="Sort by date" href="/?sort=applied_date&order={{ 'desc' if sort == 'applied_date' and order == 'asc' else 'asc' }}">Date</a></th>
+            <th>Remarks</th>
+            <th>Action</th>
         </tr>
+
         <tr class="addrow">
             <td></td>
         <td class="company-cell">
@@ -112,21 +119,34 @@
             });
         });
 
-        var addform = document.getElementById("addform");
+       var addform = document.getElementById("addform");
         var companyBox = document.querySelector("textarea[name='company'][form='addform']");
         var companyError = document.getElementById("company-error");
+        var errorTimer = null;
+
+        function showError() {
+            companyBox.classList.add("invalid");
+            companyError.style.display = "block";
+            clearTimeout(errorTimer);
+            errorTimer = setTimeout(hideError, 3000);
+        }
+        function hideError() {
+            companyBox.classList.remove("invalid");
+            companyError.style.display = "none";
+            clearTimeout(errorTimer);
+        }
 
         addform.addEventListener("submit", function (e) {
             if (companyBox.value.trim() === "") {
                 e.preventDefault();
-                companyBox.classList.add("invalid");
-                companyError.style.display = "block";
+                showError();
                 companyBox.focus();
             }
         });
-        companyBox.addEventListener("input", function () {
-            companyBox.classList.remove("invalid");
-            companyError.style.display = "none";
+        companyBox.addEventListener("input", hideError);
+        companyBox.addEventListener("blur", hideError);
+        companyBox.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") { hideError(); }
         });
     </script>
 </body>
