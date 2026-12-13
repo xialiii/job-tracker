@@ -7,14 +7,18 @@
 </head>
 <body>
     <h1>Job Tracker</h1>
-    <form id="addform" method="POST" action="/add" onsubmit="return confirm('Add this record?');"></form>
+    <form id="addform" method="POST" action="/add" novalidate></form>
+
     <table>
         <tr>
-            <th>No.</th><th>Company</th><th>Position</th><th>Status</th><th>Remarks</th><th>Action</th>
+            <th>No.</th><th>Company</th><th>Position</th><th>Status</th><th>Date</th><th>Remarks</th><th>Action</th>
         </tr>
-        <tr>
+        <tr class="addrow">
             <td></td>
-            <td><textarea form="addform" name="company" placeholder="Company" rows="1"></textarea></td>
+        <td class="company-cell">
+            <textarea form="addform" name="company" placeholder="Company" rows="1" required autofocus></textarea>
+            <div class="field-error" id="company-error">Please enter a company name</div>
+        </td>
             <td><textarea form="addform" name="position" placeholder="Position" rows="1"></textarea></td>
             <td>
                 <select form="addform" name="status">
@@ -23,6 +27,7 @@
                     {% endfor %}
                 </select>
             </td>
+            <td><input form="addform" type="date" name="applied_date" value="{{ today }}"></td>
             <td><textarea form="addform" name="remarks" placeholder="Remarks" rows="1"></textarea></td>
             <td><button class="primary" form="addform" type="submit">Add</button></td>
         </tr>
@@ -50,6 +55,10 @@
                 </select>
             </td>
             <td>
+                <span class="view">{{ row[5] or '' }}</span>
+                <input class="edit" type="date" form="edit-{{ row[0] }}" name="applied_date" value="{{ row[5] or '' }}">
+            </td>
+            <td>
                 <span class="view wrap">{{ row[4] }}</span>
                 <textarea class="edit" form="edit-{{ row[0] }}" name="remarks" rows="1">{{ row[4] }}</textarea>
             </td>
@@ -65,6 +74,7 @@
         </tr>
         {% endfor %}
     </table>
+
     <script>
         function fit(t) {
             t.style.height = "auto";
@@ -84,12 +94,40 @@
             tr.querySelectorAll("textarea").forEach(function (t) {
                 t.value = t.defaultValue;
             });
+            tr.querySelectorAll("input.edit").forEach(function (i) {
+                i.value = i.defaultValue;
+            });
             tr.querySelectorAll("select").forEach(function (s) {
                 for (var i = 0; i < s.options.length; i++) {
                     s.options[i].selected = s.options[i].defaultSelected;
                 }
             });
         }
+        document.querySelectorAll("textarea[form='addform']").forEach(function (t) {
+            t.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    document.getElementById("addform").requestSubmit();
+                }
+            });
+        });
+
+        var addform = document.getElementById("addform");
+        var companyBox = document.querySelector("textarea[name='company'][form='addform']");
+        var companyError = document.getElementById("company-error");
+
+        addform.addEventListener("submit", function (e) {
+            if (companyBox.value.trim() === "") {
+                e.preventDefault();
+                companyBox.classList.add("invalid");
+                companyError.style.display = "block";
+                companyBox.focus();
+            }
+        });
+        companyBox.addEventListener("input", function () {
+            companyBox.classList.remove("invalid");
+            companyError.style.display = "none";
+        });
     </script>
 </body>
 </html>
