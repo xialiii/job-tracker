@@ -8,14 +8,19 @@
 <body>
     <h1>Job Tracker</h1>
     <form id="addform" method="POST" action="/add" novalidate></form>
+    {% macro sortlink(col, label) %}
+    <th><a class="sort{% if sort == col %} active {{ order }}{% endif %}"
+        title="{% if sort == col and order == 'desc' %}Click to clear sorting{% else %}Sort by {{ label }}{% endif %}"
+        href="{% if sort == col and order == 'asc' %}/?sort={{ col }}&order=desc{% elif sort == col and order == 'desc' %}/{% else %}/?sort={{ col }}&order=asc{% endif %}">{{ label }}</a></th>
+    {% endmacro %}
 
     <table>
         <tr>
             <th>No.</th>
-            <th><a class="sort{% if sort == 'company' %} active {{ order }}{% endif %}" title="Sort by company" href="/?sort=company&order={{ 'desc' if sort == 'company' and order == 'asc' else 'asc' }}">Company</a></th>
-            <th><a class="sort{% if sort == 'position' %} active {{ order }}{% endif %}" title="Sort by position" href="/?sort=position&order={{ 'desc' if sort == 'position' and order == 'asc' else 'asc' }}">Position</a></th>
-            <th><a class="sort{% if sort == 'status' %} active {{ order }}{% endif %}" title="Sort by status" href="/?sort=status&order={{ 'desc' if sort == 'status' and order == 'asc' else 'asc' }}">Status</a></th>
-            <th><a class="sort{% if sort == 'applied_date' %} active {{ order }}{% endif %}" title="Sort by date" href="/?sort=applied_date&order={{ 'desc' if sort == 'applied_date' and order == 'asc' else 'asc' }}">Date</a></th>
+            {{ sortlink('company', 'Company') }}
+            {{ sortlink('position', 'Position') }}
+            {{ sortlink('status', 'Status') }}
+            {{ sortlink('applied_date', 'Date') }}
             <th>Remarks</th>
             <th>Action</th>
         </tr>
