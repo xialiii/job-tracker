@@ -5,6 +5,15 @@ from datetime import date
 app = Flask(__name__)
 STATUSES = ["Applied", "Interviewing", "Offer", "Rejected"]
 
+def init_db():
+    conn = sqlite3.connect("jobs.db")
+    cur = conn.cursor()
+    cur.execute("CREATE TABLE IF NOT EXISTS applications (id INTEGER PRIMARY KEY, company TEXT, position TEXT, status TEXT, remarks TEXT, applied_date TEXT)")
+    conn.commit()
+    conn.close()
+
+init_db()
+
 @app.route("/")
 def home():
     sort = request.args.get("sort", "id")
@@ -14,14 +23,26 @@ def home():
     if order not in ("asc", "desc"):
         order = "desc"
 
+    q = request.args.get("q", "").strip()
+    status_filter = request.args.get("status", "")
+
+    conditions = []
+    params = []
+    if q:
+        conditions.append("(company LIKE ? OR position LIKE ? OR remarks LIKE ?)")
+        params += [f"%{q}%"] * 3
+    if status_filter:
+        conditions.append("status = ?")
+        params.append(status_filter)
+    where = "WHERE " + " AND ".join(conditions) if conditions else ""
+
     conn = sqlite3.connect("jobs.db")
     cur = conn.cursor()
-    cur.execute(f"SELECT * FROM applications ORDER BY {sort} {order}")
+    cur.execute(f"SELECT * FROM applications {where} ORDER BY {sort} {order}", params)
     rows = cur.fetchall()
     conn.close()
     return render_template("index.html", rows=rows, statuses=STATUSES, today=date.today().isoformat(), sort=sort,
-                           order=order)
-
+                           order=order, q=q, status_filter=status_filter)
 @app.route("/add", methods=["POST"])
 def add():
     company = request.form["company"]

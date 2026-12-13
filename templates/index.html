@@ -7,13 +7,27 @@
 </head>
 <body>
     <h1>Job Tracker</h1>
+    <form class="filters" method="GET" action="/">
+        <input type="search" name="q" placeholder="Search company, position or remarks" value="{{ q }}" autocomplete="off">
+        <select name="status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        {% if sort != 'id' %}
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="order" value="{{ order }}">
+        {% endif %}
+        <button type="submit" class="primary">Search</button>
+        {% if q or status_filter %}<a href="/">Clear</a>{% endif %}
+    </form>
     <form id="addform" method="POST" action="/add" novalidate></form>
     {% macro sortlink(col, label) %}
     <th><a class="sort{% if sort == col %} active {{ order }}{% endif %}"
         title="{% if sort == col and order == 'desc' %}Click to clear sorting{% else %}Sort by {{ label }}{% endif %}"
-        href="{% if sort == col and order == 'asc' %}/?sort={{ col }}&order=desc{% elif sort == col and order == 'desc' %}/{% else %}/?sort={{ col }}&order=asc{% endif %}">{{ label }}</a></th>
+        href="{% if sort == col and order == 'asc' %}{{ url_for('home', sort=col, order='desc', q=q or None, status=status_filter or None) }}{% elif sort == col and order == 'desc' %}{{ url_for('home', q=q or None, status=status_filter or None) }}{% else %}{{ url_for('home', sort=col, order='asc', q=q or None, status=status_filter or None) }}{% endif %}">{{ label }}</a></th>
     {% endmacro %}
-
     <table>
         <tr>
             <th>No.</th>
@@ -76,16 +90,22 @@
             </td>
             <td>
                 <form id="edit-{{ row[0] }}" method="POST" action="/edit/{{ row[0] }}"></form>
-                <button type="button" class="view" onclick="startEdit(this)">Edit</button>
-                <button type="submit" class="edit primary" form="edit-{{ row[0] }}">Save</button>
-                <button type="button" class="edit" onclick="cancelEdit(this)">Cancel</button>
-                <form class="view" method="POST" action="/delete/{{ row[0] }}" onsubmit="return confirm('Delete this record?');">
-                    <button type="submit" class="danger">Delete</button>
-                </form>
+                <div class="actions">
+                    <button type="button" class="view" onclick="startEdit(this)">Edit</button>
+                    <button type="submit" class="edit primary" form="edit-{{ row[0] }}">Save</button>
+                    <button type="button" class="edit" onclick="cancelEdit(this)">Cancel</button>
+                    <form class="view" method="POST" action="/delete/{{ row[0] }}" onsubmit="return confirm('Delete this record?');">
+                        <button type="submit" class="danger">Delete</button>
+                    </form>
+                </div>
             </td>
         </tr>
         {% endfor %}
     </table>
+
+    {% if not rows %}
+    <p class="empty">{% if q or status_filter %}No matching records.{% else %}No applications yet. Add your first one above.{% endif %}</p>
+    {% endif %}
 
     <script>
         function fit(t) {
