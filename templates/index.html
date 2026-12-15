@@ -17,6 +17,7 @@
     <input type="hidden" name="sort" value="{{ sort }}">
     <input type="hidden" name="order" value="{{ order }}">
     {% endmacro %}
+
     <h1>Job Tracker</h1>
     <p class="summary">
         <a class="chip-all{% if not status_filter %} active{% endif %}" href="{{ url_for('home') }}">{{ total }} application{{ '' if total == 1 else 's' }}</a>
@@ -24,6 +25,7 @@
         <a class="chip-{{ s | lower }}{% if s == status_filter %} active{% endif %}" href="{{ url_for('home', status=s) }}"><i class="dot"></i>{{ counts[s] }} {{ s | lower }}</a>
         {% endif %}{% endfor %}
     </p>
+
     <form class="filters" method="GET" action="/">
         <input type="search" name="q" placeholder="Search company, position or remarks" value="{{ q }}" autocomplete="off">
         <select name="status" onchange="this.form.submit()">
@@ -38,6 +40,7 @@
         {% endif %}
         <button type="submit" class="primary">Search</button>
         {% if q or status_filter %}<a href="/">Clear</a>{% endif %}
+        <a class="export" href="{{ url_for('export_csv') }}">Export CSV</a>
     </form>
     <form id="addform" method="POST" action="/add" novalidate>{{ keepview() }}</form>
 

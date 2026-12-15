@@ -12,7 +12,8 @@
 
 /* Page */
 body {
-    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, "Helvetica Neue", "PingFang SC", "Hiragino Sans", "Yu Gothic", "Microsoft YaHei", Arial, sans-serif;
+/*    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; */
     font-size: 14px;
     max-width: 1360px;
     margin: 48px auto;
@@ -312,4 +313,8 @@ tr.flash td {
 @keyframes flash {
     from { background: #e3eef5; }
     to { background: transparent; }
+}
+
+.filters .export {
+    margin-left: auto;
 }

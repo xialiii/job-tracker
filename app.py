@@ -1,5 +1,7 @@
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for
+import csv
+import io
+from flask import Flask, render_template, request, redirect, url_for, Response
 from datetime import date, datetime
 
 app = Flask(__name__)
@@ -87,15 +89,6 @@ def add():
     conn.close()
     return redirect(back_url(new_id))
 
-@app.route("/delete/<int:app_id>", methods=["POST"])
-def delete(app_id):
-    conn = sqlite3.connect("jobs.db")
-    cur = conn.cursor()
-    cur.execute("DELETE FROM applications WHERE id = ?", (app_id,))
-    conn.commit()
-    conn.close()
-    return redirect(back_url())
-
 @app.route("/edit/<int:app_id>", methods=["POST"])
 def edit(app_id):
     company = request.form["company"]
@@ -111,6 +104,36 @@ def edit(app_id):
     conn.close()
 #    return redirect("/")
     return redirect(back_url(app_id))
+
+@app.route("/delete/<int:app_id>", methods=["POST"])
+def delete(app_id):
+    conn = sqlite3.connect("jobs.db")
+    cur = conn.cursor()
+    cur.execute("DELETE FROM applications WHERE id = ?", (app_id,))
+    conn.commit()
+    conn.close()
+    return redirect(back_url())
+
+@app.route("/export")
+def export_csv():
+    conn = sqlite3.connect("jobs.db")
+    cur = conn.cursor()
+    cur.execute("SELECT company, position, status, applied_date, remarks FROM applications ORDER BY id DESC")
+    rows = cur.fetchall()
+    conn.close()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Company", "Position", "Status", "Date applied", "Remarks"])
+    writer.writerows(rows)
+
+    data = "\ufeff" + output.getvalue()
+    filename = f"job-applications-{date.today().isoformat()}.csv"
+    return Response(
+        data,
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
