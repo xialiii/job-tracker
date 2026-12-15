@@ -14,7 +14,7 @@
 body {
     font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
     font-size: 14px;
-    max-width: 1200px;
+    max-width: 1360px;
     margin: 48px auto;
     padding: 0 24px;
     background: #f6f4f1;
@@ -126,9 +126,9 @@ td input, td textarea, td select {
     box-sizing: border-box;
 }
 th:nth-child(1) { width: 45px; }
-th:nth-child(2) { width: 18%; }
-th:nth-child(3) { width: 18%; }
-th:nth-child(4) { width: 12%; }
+th:nth-child(2) { width: 15%; }
+th:nth-child(3) { width: 20%; }
+th:nth-child(4) { width: 11%; }
 th:nth-child(5) { width: 140px; }
 th:nth-child(7) { width: 135px; }
 
@@ -306,3 +306,10 @@ tr:hover .actions,
 .chip-interviewing .dot { background: #a1762a; }
 .chip-offer .dot { background: #3f7d4e; }
 .chip-rejected .dot { background: #b5aea3; }
+tr.flash td {
+    animation: flash 2s ease-out;
+}
+@keyframes flash {
+    from { background: #e3eef5; }
+    to { background: transparent; }
+}

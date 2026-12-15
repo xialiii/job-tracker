@@ -6,6 +6,17 @@
     <title>Job Tracker</title>
 </head>
 <body>
+    {% macro sortlink(col, label) %}
+    <th><a class="sort{% if sort == col %} active {{ order }}{% endif %}"
+        title="{% if sort == col and order == 'desc' %}Click to clear sorting{% else %}Sort by {{ label }}{% endif %}"
+        href="{% if sort == col and order == 'asc' %}{{ url_for('home', sort=col, order='desc', q=q or None, status=status_filter or None) }}{% elif sort == col and order == 'desc' %}{{ url_for('home', q=q or None, status=status_filter or None) }}{% else %}{{ url_for('home', sort=col, order='asc', q=q or None, status=status_filter or None) }}{% endif %}">{{ label }}</a></th>
+    {% endmacro %}
+    {% macro keepview() %}
+    <input type="hidden" name="q" value="{{ q }}">
+    <input type="hidden" name="status_filter" value="{{ status_filter }}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="order" value="{{ order }}">
+    {% endmacro %}
     <h1>Job Tracker</h1>
     <p class="summary">
         <a class="chip-all{% if not status_filter %} active{% endif %}" href="{{ url_for('home') }}">{{ total }} application{{ '' if total == 1 else 's' }}</a>
@@ -28,12 +39,8 @@
         <button type="submit" class="primary">Search</button>
         {% if q or status_filter %}<a href="/">Clear</a>{% endif %}
     </form>
-    <form id="addform" method="POST" action="/add" novalidate></form>
-    {% macro sortlink(col, label) %}
-    <th><a class="sort{% if sort == col %} active {{ order }}{% endif %}"
-        title="{% if sort == col and order == 'desc' %}Click to clear sorting{% else %}Sort by {{ label }}{% endif %}"
-        href="{% if sort == col and order == 'asc' %}{{ url_for('home', sort=col, order='desc', q=q or None, status=status_filter or None) }}{% elif sort == col and order == 'desc' %}{{ url_for('home', q=q or None, status=status_filter or None) }}{% else %}{{ url_for('home', sort=col, order='asc', q=q or None, status=status_filter or None) }}{% endif %}">{{ label }}</a></th>
-    {% endmacro %}
+    <form id="addform" method="POST" action="/add" novalidate>{{ keepview() }}</form>
+
     <table>
         <tr>
             <th>No.</th>
@@ -64,7 +71,7 @@
             <td><button class="primary" form="addform" type="submit">Add</button></td>
         </tr>
         {% for row in rows %}
-        <tr>
+        <tr{% if row[0] == new_id %} class="flash"{% endif %}>
             <td class="num">{{ loop.revindex }}</td>
             <td>
                 <span class="view wrap">{{ row[1] }}</span>
@@ -95,12 +102,13 @@
                 <textarea class="edit" form="edit-{{ row[0] }}" name="remarks" rows="1">{{ row[4] }}</textarea>
             </td>
             <td>
-                <form id="edit-{{ row[0] }}" method="POST" action="/edit/{{ row[0] }}"></form>
+                <form id="edit-{{ row[0] }}" method="POST" action="/edit/{{ row[0] }}">{{ keepview() }}</form>
                 <div class="actions">
                     <button type="button" class="view" onclick="startEdit(this)">Edit</button>
                     <button type="submit" class="edit primary" form="edit-{{ row[0] }}">Save</button>
                     <button type="button" class="edit" onclick="cancelEdit(this)">Cancel</button>
                     <form class="view" method="POST" action="/delete/{{ row[0] }}" onsubmit="return confirm('Delete this record?');">
+                        {{ keepview() }}
                         <button type="submit" class="danger">Delete</button>
                     </form>
                 </div>
@@ -150,7 +158,7 @@
             });
         });
 
-       var addform = document.getElementById("addform");
+        var addform = document.getElementById("addform");
         var companyBox = document.querySelector("textarea[name='company'][form='addform']");
         var companyError = document.getElementById("company-error");
         var errorTimer = null;
@@ -179,6 +187,11 @@
         companyBox.addEventListener("keydown", function (e) {
             if (e.key === "Escape") { hideError(); }
         });
+        var url = new URL(location.href);
+        if (url.searchParams.has("new")) {
+            url.searchParams.delete("new");
+            history.replaceState(null, "", url.pathname + url.search);
+        }
     </script>
 </body>
 </html>

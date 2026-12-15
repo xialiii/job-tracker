@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, url_for
 from datetime import date, datetime
 
 app = Flask(__name__)
@@ -17,6 +17,18 @@ def friendly_date(value):
     if d.year != date.today().year:
         text += ", " + str(d.year)
     return text
+
+def back_url(new_id=None):
+    sort = request.form.get("sort", "id")
+    order = request.form.get("order", "desc")
+    return url_for(
+        "home",
+        q=request.form.get("q") or None,
+        status=request.form.get("status_filter") or None,
+        sort=None if sort == "id" else sort,
+        order=None if sort == "id" else order,
+        new=new_id,
+    )
 
 def init_db():
     conn = sqlite3.connect("jobs.db")
@@ -38,6 +50,7 @@ def home():
 
     q = request.args.get("q", "").strip()
     status_filter = request.args.get("status", "")
+    new_id = request.args.get("new", type=int)
 
     conditions = []
     params = []
@@ -58,7 +71,7 @@ def home():
     total = sum(counts.values())
     conn.close()
     return render_template("index.html", rows=rows, statuses=STATUSES, today=date.today().isoformat(), sort=sort,
-                           order=order, q=q, status_filter=status_filter, total=total, counts=counts)
+                           order=order, q=q, status_filter=status_filter, total=total, counts=counts, new_id=new_id)
 @app.route("/add", methods=["POST"])
 def add():
     company = request.form["company"]
@@ -69,9 +82,10 @@ def add():
     conn = sqlite3.connect("jobs.db")
     cur = conn.cursor()
     cur.execute("INSERT INTO applications (company, position, status, remarks, applied_date) VALUES (?,?,?,?,?)", (company, position, status, remarks, applied_date))
+    new_id = cur.lastrowid
     conn.commit()
     conn.close()
-    return redirect("/")
+    return redirect(back_url(new_id))
 
 @app.route("/delete/<int:app_id>", methods=["POST"])
 def delete(app_id):
@@ -80,7 +94,7 @@ def delete(app_id):
     cur.execute("DELETE FROM applications WHERE id = ?", (app_id,))
     conn.commit()
     conn.close()
-    return redirect("/")
+    return redirect(back_url())
 
 @app.route("/edit/<int:app_id>", methods=["POST"])
 def edit(app_id):
@@ -95,7 +109,8 @@ def edit(app_id):
     cur.execute("UPDATE applications SET company = ?, position = ?, status = ?, remarks = ?, applied_date = ? WHERE id = ?", (company, position, status, remarks, applied_date, app_id))
     conn.commit()
     conn.close()
-    return redirect("/")
+#    return redirect("/")
+    return redirect(back_url(app_id))
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
