@@ -4,7 +4,7 @@
     --accent-dark: #587891;
     --accent-soft: #eef3f7;
     --text: #3a3a3a;
-    --muted: #8a8378;
+    --muted: #766f65;
     --border: #ddd8d0;
     --line: #f0ede8;
     --danger: #c0564b;
@@ -61,7 +61,7 @@ select {
     -webkit-appearance: none;
     padding-right: 36px;
     cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%238a8378' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23766f65' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 8px center;
     background-size: 12px;
@@ -134,7 +134,7 @@ th:nth-child(7) { width: 135px; }
 
 /* Table cells */
 .num {
-    color: #b5aea3;
+    color: #a39b90;
     font-size: 13px;
 }
 .wrap {
@@ -173,7 +173,7 @@ th a.sort::after {
     background-repeat: no-repeat;
     background-position: center;
     background-size: 10px 12px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2.5 4.5L5 2L7.5 4.5M2.5 7.5L5 10L7.5 7.5' fill='none' stroke='%238a8378' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2.5 4.5L5 2L7.5 4.5M2.5 7.5L5 10L7.5 7.5' fill='none' stroke='%23766f65' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 th a.sort:hover::after {
     opacity: 1;
@@ -273,3 +273,36 @@ tr:hover .actions,
     color: var(--muted);
     margin-top: 28px;
 }
+.summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: -8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+.summary a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+}
+.summary a:hover {
+    color: var(--accent);
+}
+.summary a.active {
+    color: var(--text);
+    font-weight: 600;
+}
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+.chip-applied .dot { background: #4a6b8a; }
+.chip-interviewing .dot { background: #a1762a; }
+.chip-offer .dot { background: #3f7d4e; }
+.chip-rejected .dot { background: #b5aea3; }

@@ -7,6 +7,12 @@
 </head>
 <body>
     <h1>Job Tracker</h1>
+    <p class="summary">
+        <a class="chip-all{% if not status_filter %} active{% endif %}" href="{{ url_for('home') }}">{{ total }} application{{ '' if total == 1 else 's' }}</a>
+        {% for s in statuses %}{% if counts.get(s) %}
+        <a class="chip-{{ s | lower }}{% if s == status_filter %} active{% endif %}" href="{{ url_for('home', status=s) }}"><i class="dot"></i>{{ counts[s] }} {{ s | lower }}</a>
+        {% endif %}{% endfor %}
+    </p>
     <form class="filters" method="GET" action="/">
         <input type="search" name="q" placeholder="Search company, position or remarks" value="{{ q }}" autocomplete="off">
         <select name="status" onchange="this.form.submit()">
@@ -34,7 +40,7 @@
             {{ sortlink('company', 'Company') }}
             {{ sortlink('position', 'Position') }}
             {{ sortlink('status', 'Status') }}
-            {{ sortlink('applied_date', 'Date') }}
+            {{ sortlink('applied_date', 'Date applied') }}
             <th>Remarks</th>
             <th>Action</th>
         </tr>
@@ -81,7 +87,7 @@
                 </select>
             </td>
             <td>
-                <span class="view">{{ row[5] or '' }}</span>
+                <span class="view">{{ row[5] | friendly_date }}</span>
                 <input class="edit" type="date" form="edit-{{ row[0] }}" name="applied_date" value="{{ row[5] or '' }}">
             </td>
             <td>

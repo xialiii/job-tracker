@@ -1,9 +1,22 @@
 import sqlite3
 from flask import Flask, render_template, request, redirect
-from datetime import date
+from datetime import date, datetime
 
 app = Flask(__name__)
 STATUSES = ["Applied", "Interviewing", "Offer", "Rejected"]
+
+@app.template_filter("friendly_date")
+def friendly_date(value):
+    if not value:
+        return ""
+    try:
+        d = datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        return value
+    text = d.strftime("%b ") + str(d.day)
+    if d.year != date.today().year:
+        text += ", " + str(d.year)
+    return text
 
 def init_db():
     conn = sqlite3.connect("jobs.db")
@@ -40,9 +53,12 @@ def home():
     cur = conn.cursor()
     cur.execute(f"SELECT * FROM applications {where} ORDER BY {sort} {order}", params)
     rows = cur.fetchall()
+    cur.execute("SELECT status, COUNT(*) FROM applications GROUP BY status")
+    counts = dict(cur.fetchall())
+    total = sum(counts.values())
     conn.close()
     return render_template("index.html", rows=rows, statuses=STATUSES, today=date.today().isoformat(), sort=sort,
-                           order=order, q=q, status_filter=status_filter)
+                           order=order, q=q, status_filter=status_filter, total=total, counts=counts)
 @app.route("/add", methods=["POST"])
 def add():
     company = request.form["company"]
