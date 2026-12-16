@@ -40,6 +40,7 @@
         {% endif %}
         <button type="submit" class="primary">Search</button>
         {% if q or status_filter %}<a href="/">Clear</a>{% endif %}
+        <a class="trash" href="{{ url_for('trash') }}">Trash{% if trash_count %} ({{ trash_count }}){% endif %}</a>
         <a class="export" href="{{ url_for('export_csv') }}">Export CSV</a>
     </form>
     <form id="addform" method="POST" action="/add" novalidate>{{ keepview() }}</form>
@@ -58,7 +59,7 @@
         <tr class="addrow">
             <td></td>
         <td class="company-cell">
-            <textarea form="addform" name="company" placeholder="Company" rows="1" required autofocus></textarea>
+            <textarea form="addform" name="company" placeholder="Company" rows="1" required></textarea>
             <div class="field-error" id="company-error">Please enter a company name</div>
         </td>
             <td><textarea form="addform" name="position" placeholder="Position" rows="1"></textarea></td>
@@ -110,7 +111,7 @@
                     <button type="button" class="view" onclick="startEdit(this)">Edit</button>
                     <button type="submit" class="edit primary" form="edit-{{ row[0] }}">Save</button>
                     <button type="button" class="edit" onclick="cancelEdit(this)">Cancel</button>
-                    <form class="view" method="POST" action="/delete/{{ row[0] }}" onsubmit="return confirm('Delete this record?');">
+                    <form class="view" method="POST" action="/delete/{{ row[0] }}">
                         {{ keepview() }}
                         <button type="submit" class="danger">Delete</button>
                     </form>
@@ -122,6 +123,16 @@
 
     {% if not rows %}
     <p class="empty">{% if q or status_filter %}No matching records.{% else %}No applications yet. Add your first one above.{% endif %}</p>
+    {% endif %}
+
+    {% if deleted_id %}
+    <div class="toast" id="toast">
+        <span>Record deleted</span>
+        <form method="POST" action="/undo/{{ deleted_id }}">
+            {{ keepview() }}
+            <button type="submit">Undo</button>
+        </form>
+    </div>
     {% endif %}
 
     <script>
@@ -190,10 +201,36 @@
         companyBox.addEventListener("keydown", function (e) {
             if (e.key === "Escape") { hideError(); }
         });
+
         var url = new URL(location.href);
-        if (url.searchParams.has("new")) {
-            url.searchParams.delete("new");
+        var changed = false;
+        ["new", "deleted"].forEach(function (k) {
+            if (url.searchParams.has(k)) {
+                url.searchParams.delete(k);
+                changed = true;
+            }
+        });
+        if (changed) {
             history.replaceState(null, "", url.pathname + url.search);
+        }
+
+        var toast = document.getElementById("toast");
+        if (toast) {
+            setTimeout(function () { toast.classList.add("hide"); }, 6000);
+        }
+
+        document.querySelectorAll("form:not(.filters):not(#addform)").forEach(function (f) {
+            f.addEventListener("submit", function () {
+                sessionStorage.setItem("scrollY", window.scrollY);
+            });
+        });
+        history.scrollRestoration = "manual";
+        var savedY = sessionStorage.getItem("scrollY");
+        if (savedY !== null) {
+            window.scrollTo(0, parseInt(savedY, 10));
+            sessionStorage.removeItem("scrollY");
+        } else {
+            companyBox.focus();
         }
     </script>
 </body>

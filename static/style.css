@@ -318,3 +318,71 @@ tr.flash td {
 .filters .export {
     margin-left: auto;
 }
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 8px 18px;
+    background: #3a3a3a;
+    color: white;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    z-index: 20;
+    transition: opacity 0.3s;
+    animation: toastin 0.2s ease;
+}
+.toast.hide {
+    opacity: 0;
+    pointer-events: none;
+}
+.toast form {
+    margin: 0;
+}
+.toast button {
+    color: #a9c4d8;
+}
+.toast button:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+@keyframes toastin {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+.filters .trash {
+    margin-left: auto;
+}
+.filters .export {
+    margin-left: 0;
+}
+.trash-table th:nth-child(n) { width: auto; }
+.trash-table th:nth-child(1) { width: 22%; }
+.trash-table th:nth-child(2) { width: 25%; }
+.trash-table th:nth-child(3) { width: 14%; }
+.trash-table th:nth-child(4) { width: 14%; }
+.trash-table th:nth-child(5) { width: 220px; }
+.trash-table .actions { opacity: 1; }
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px 6px 10px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+}
+.back:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+.back + h1 {
+    margin-top: 20px;
+}

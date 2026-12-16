@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="utf-8">
+    <title>Trash</title>
+</head>
+<body>
+    <a class="back" href="{{ url_for('home') }}">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 3L4.5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Applications
+    </a>
+    <h1>Trash</h1>
+    <p class="summary"><span>Deleted records are kept for 30 days</span></p>    <table class="trash-table">
+        <tr>
+            <th>Company</th><th>Position</th><th>Status</th><th>Deleted</th><th>Action</th>
+        </tr>
+        {% for row in rows %}
+        <tr>
+            <td class="wrap">{{ row[1] }}</td>
+            <td class="wrap">{{ row[2] }}</td>
+            <td>
+                {% set cls = {'Applied': 'applied', 'Interviewing': 'interviewing', 'Offer': 'offer', 'Rejected': 'rejected'}.get(row[3], 'other') %}
+                <span class="tag tag-{{ cls }}">{{ row[3] }}</span>
+            </td>
+            <td>{{ row[6][:10] | friendly_date }}</td>
+            <td>
+                <div class="actions">
+                    <form method="POST" action="/restore/{{ row[0] }}">
+                        <button type="submit" class="primary">Restore</button>
+                    </form>
+                    <form method="POST" action="/purge/{{ row[0] }}" onsubmit="return confirm('Delete forever? This cannot be undone.');">
+                        <button type="submit" class="danger">Delete forever</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not rows %}
+    <p class="empty">Trash is empty.</p>
+    {% endif %}
+</body>
+</html>
