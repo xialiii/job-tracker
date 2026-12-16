@@ -4,7 +4,7 @@ A small web app for keeping track of job applications. I built it while job hunt
 
 ## Why I made this
 
-I have a PhD in geophysics, and until now the only programs I had written were numerical ones. This is the first piece of software I built from scratch with a real interface. I started with a simple command line version, then turned it into a web app one feature at a time. It is my own job list, so I use it for real, and that kept me honest about what is actually useful.
+I wanted a simple way to keep track of job applications, and spreadsheets got messy as the list grew. So I built a small web app for it. It started as a command line script and grew into a web app one feature at a time.
 
 ## What it does
 
@@ -19,7 +19,7 @@ I have a PhD in geophysics, and until now the only programs I had written were n
 
 ## Design notes
 
-I tried to make it feel calm, because I look at it every day.
+The interface is kept simple on purpose. 
 
 * **Quiet by default.** Only the Add button is strongly colored. Edit and Delete fade into the background until you hover over a row.
 * **Undo instead of "Are you sure?"** Confirmation pop-ups interrupt you every time, and after a while you click through them without reading. Deleting is instant, and a small bar lets you undo it. If you notice a mistake later, it is still in the Trash.
@@ -52,11 +52,12 @@ Your data is stored in a file called `jobs.db` in the project folder. It is not 
     templates/        index.html, trash.html
     static/style.css  all styling
 
-## What I learned
+## Skills used
 
-* How a browser, a server and a database talk to each other
-* Handling the boring edge cases: empty input, wrong input, accidental deletes, text in several languages
-* Small design choices (spacing, color, wording) change how a tool feels more than I expected
+* Building a web app with Flask: routes, forms, templates
+* Reading and writing a SQLite database, including safe queries and soft deletes
+* Sorting, searching and filtering data
+* Handling edge cases such as empty input, accidental deletes and non-English text
 
 ## Ideas for later
 
