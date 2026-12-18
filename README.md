@@ -2,6 +2,8 @@
 
 A small web app for keeping track of job applications. I built it while job hunting, because a spreadsheet kept getting messy and I wanted something that felt nicer to use every day.
 
+![Main view](docs/main-view.png)
+
 ## Why I made this
 
 I wanted a simple way to keep track of job applications, and spreadsheets got messy as the list grew. So I built a small web app for it. It started as a command line script and grew into a web app one feature at a time.
